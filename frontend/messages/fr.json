@@ -1,6 +1,6 @@
 {
   "meta": {
-    "title": "Imara Pay — Payez vos abonnements en BIF",
+    "title": "Imara Pay | Payez vos abonnements en BIF",
     "description": "ChatGPT, Claude, Netflix, Spotify et plus : payez en francs burundais par Lumicash, EcoCash ou virement. Le compte reste à votre nom."
   },
   "nav": {
@@ -168,7 +168,7 @@
     "prefill": "Bonjour Imara Pay, j'ai une question."
   },
   "faqPage": {
-    "metaTitle": "FAQ & contact — Imara Pay",
+    "metaTitle": "FAQ & contact | Imara Pay",
     "eyebrow": "Aide",
     "title": "Questions fréquentes & contact",
     "subtitle": "Tout ce qu’il faut savoir avant de commander. Une autre question ? Écrivez-nous.",
@@ -182,7 +182,7 @@
     "emailButton": "Envoyez-nous un email"
   },
   "servicesPage": {
-    "metaTitle": "Services et prix en BIF — Imara Pay",
+    "metaTitle": "Services et prix en BIF | Imara Pay",
     "eyebrow": "Services & prix",
     "title": "Tout ce que vous pouvez payer avec nous",
     "subtitle": "Les prix sont affichés en francs burundais. Choisissez un service, payez par Lumicash ou EcoCash, puis envoyez la capture d’écran sur WhatsApp.",
@@ -202,7 +202,7 @@
     "updatedOn": "Prix mis à jour le {date} à {time}"
   },
   "order": {
-    "metaTitle": "Payer {service} en BIF — Imara Pay",
+    "metaTitle": "Payer {service} en BIF | Imara Pay",
     "back": "Tous les services",
     "step1": "Choisissez votre formule",
     "step2": "Vos informations",

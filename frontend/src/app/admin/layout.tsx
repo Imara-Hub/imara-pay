@@ -11,7 +11,7 @@ import { Provider } from '@/components/ui/provider';
 const jakarta = Plus_Jakarta_Sans({ subsets: ['latin'], display: 'swap', variable: '--font-jakarta', weight: ['400', '500', '600', '700'] });
 
 export const metadata: Metadata = {
-  title: 'Imara Pay — Admin',
+  title: 'Imara Pay | Admin',
   robots: { index: false, follow: false },
   // installable app (Android / computers: "Install"; iPhone: Share → Add to Home Screen)
   manifest: '/admin.webmanifest',
