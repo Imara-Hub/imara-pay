@@ -64,7 +64,8 @@ export async function Hero({ services }: { services: PublicService[] | null }) {
 
             <Heading as="h1" fontSize={{ base: '4xl', sm: '5xl', md: '6xl' }} lineHeight="1.05" letterSpacing="-0.035em" fontWeight="extrabold">
               {t('titleLine1')}{' '}
-              <Box as="span" color="accent.500" fontStyle="italic">
+              {/* kept on one line: "tout-en-un" must not break at its hyphens */}
+              <Box as="span" color="accent.500" fontStyle="italic" whiteSpace="nowrap">
                 {t('titleLine2')}
               </Box>
             </Heading>
