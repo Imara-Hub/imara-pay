@@ -44,7 +44,7 @@ Two Vercel projects from this repo (root directories `backend` and `frontend`).
 Database: Neon (PostgreSQL). Set `DATABASE_URL` (pooled string) on the backend project, and apply
 migrations from your machine with the direct string: `DATABASE_URL="<direct>" yarn workspace @imara/backend db:deploy`,
 then `db:seed` once.
-Domains (subdomains of imaracompany.com, which already serves the company website): `pay.imaracompany.com` → frontend, `api.pay.imaracompany.com` → backend.
+Domains (subdomains of imaracompany.com, which already serves the company website): `imara-pay.imaracompany.com` → frontend, `api.pay.imaracompany.com` → backend.
 
 ## Admin
 

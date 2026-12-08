@@ -3,7 +3,7 @@ import { parseEnv } from './env';
 
 const PROD_OK = {
   NODE_ENV: 'production',
-  FRONTEND_ORIGIN: 'https://pay.imaracompany.com',
+  FRONTEND_ORIGIN: 'https://imara-pay.imaracompany.com',
   MANUAL_RATE_BIF: '7000',
   PAY_WHATSAPP_NUMBER: '25779123456',
   DATABASE_URL: 'postgresql://user:pw@db.example.com/imara?sslmode=require',
@@ -23,7 +23,7 @@ describe('parseEnv', () => {
   it('accepts a complete production config', () => {
     const env = parseEnv(PROD_OK);
     expect(env.MANUAL_RATE_BIF).toBe(7000);
-    expect(env.FRONTEND_ORIGIN).toBe('https://pay.imaracompany.com');
+    expect(env.FRONTEND_ORIGIN).toBe('https://imara-pay.imaracompany.com');
   });
 
   it('refuses to start in production when a required variable is missing', () => {
@@ -34,8 +34,8 @@ describe('parseEnv', () => {
   });
 
   it('needs an https origin without a path in production', () => {
-    expect(() => parseEnv({ ...PROD_OK, FRONTEND_ORIGIN: 'http://pay.imaracompany.com' })).toThrow('FRONTEND_ORIGIN');
-    expect(() => parseEnv({ ...PROD_OK, FRONTEND_ORIGIN: 'https://pay.imaracompany.com/' })).toThrow('FRONTEND_ORIGIN');
+    expect(() => parseEnv({ ...PROD_OK, FRONTEND_ORIGIN: 'http://imara-pay.imaracompany.com' })).toThrow('FRONTEND_ORIGIN');
+    expect(() => parseEnv({ ...PROD_OK, FRONTEND_ORIGIN: 'https://imara-pay.imaracompany.com/' })).toThrow('FRONTEND_ORIGIN');
   });
 
   it('rejects a badly formatted WhatsApp number', () => {
