@@ -66,6 +66,7 @@ The API refuses to start in production when one is missing or wrong, and lists w
 |---|---|
 | `NEXT_PUBLIC_API_URL` | `https://api.pay.imaracompany.com` (the public site's catalog and order form) |
 | `NEXT_PUBLIC_SITE_URL` | `https://imara-pay.imaracompany.com` (links and WhatsApp share text) |
+| `ADMIN_ACCESS_KEY` | the admin's access key: `node -e "console.log(require('crypto').randomBytes(32).toString('base64url'))"`. Without it the admin stays locked for everyone |
 | `API_URL` | the API address, `https://api.pay.imaracompany.com` (the admin calls it through the site at `/api/admin/*`) |
 
 ## 4. Domains
@@ -98,6 +99,21 @@ Redeploy the **backend** first, then the **frontend**.
 4. Scan to log in: on a computer, login page → **Scan with phone**. In the phone app → **Log in a computer**,
    scan, pick the number shown on the computer.
 5. Team → invite someone: the invite panel shows a QR code they can scan to join.
+
+## Admin access (hidden admin)
+
+`/admin` answers "page not found" on any device that hasn't been given access, like any wrong address.
+A device gets access, and keeps it 400 days, in one of three ways:
+
+- **Access link**: `https://imara-pay.imaracompany.com/admin#k=<ADMIN_ACCESS_KEY>`. Open it once on the
+  device (the key is after the `#`, so it never reaches a server or a log). Keep it in a password manager;
+  send it only to people you trust, privately.
+- **Invite**: a new member who opens their invite link gets access automatically when they finish signing up.
+- **Inside the installed app** (no address bar): the "page not found" screen shows an *Access key* field.
+
+To take access away from every device at once: change `ADMIN_ACCESS_KEY` on Vercel and redeploy the
+frontend (members signed in keep working; others need the new link).
+The access key only hides the admin: the password and 2-step code are still required.
 
 ## Notes
 
