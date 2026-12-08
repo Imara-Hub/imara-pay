@@ -1,0 +1,282 @@
+{
+  "meta": {
+    "title": "Imara Pay — Payez vos abonnements en BIF",
+    "description": "ChatGPT, Claude, Netflix, Spotify et plus : payez en francs burundais par Lumicash, EcoCash ou virement. Le compte reste à votre nom."
+  },
+  "nav": {
+    "services": "Services",
+    "how": "Comment ça marche",
+    "faq": "FAQ",
+    "order": "Commander maintenant",
+    "contact": "Contact",
+    "home": "Accueil"
+  },
+  "hero": {
+    "eyebrow": "Abonnements & achats en ligne, payés en BIF",
+    "titleLine1": "Votre assistant",
+    "titleLine2": "de paiement au quotidien.",
+    "subtitle": "ChatGPT, Netflix, Spotify, Claude et bien plus. Choisissez un service, payez en BIF par Lumicash ou EcoCash, envoyez la capture : nous activons tout sur votre propre compte.",
+    "ctaPrimary": "Voir les services et les prix",
+    "liveTitle": "Services disponibles",
+    "payWith": "Payez avec",
+    "mock": {
+      "service": "ChatGPT Plus",
+      "paid": "Paiement reçu",
+      "activating": "Activation en cours",
+      "activated": "Abonnement activé",
+      "footer": "Sur votre compte · aucun mot de passe demandé",
+      "perMonth": "/ mois"
+    }
+  },
+  "services": {
+    "eyebrow": "Services",
+    "title": "Vos outils et loisirs préférés, réglés en BIF",
+    "subtitle": "Choisissez un service, payez localement, envoyez la capture. C'est tout.",
+    "bifCard": {
+      "title": "Un prix clair en francs burundais",
+      "desc": "Le montant affiché est exactement ce que vous payez par Lumicash ou EcoCash. Aucun frais caché.",
+      "p1": "Lumicash ou EcoCash",
+      "p2": "Pas de carte bancaire",
+      "p3": "Aucun frais caché",
+      "receipt": "Exemple de paiement",
+      "fees": "Frais supplémentaires",
+      "card": "Carte bancaire internationale",
+      "cardValue": "Pas besoin",
+      "total": "Total à payer"
+    },
+    "moreTitle": "Et bien d’autres services",
+    "from": "À partir de",
+    "quote": "Prix sur demande",
+    "seeAll": "Voir tous les services et prix",
+    "otherName": "Autre service",
+    "unavailable": "Les prix sont momentanément indisponibles. Réessayez dans quelques minutes ou écrivez-nous sur WhatsApp.",
+    "otherTitle": "Un autre service ?",
+    "otherCta": "Demander un prix"
+  },
+  "how": {
+    "eyebrow": "Comment ça marche",
+    "title": "Payé en 4 étapes, depuis votre téléphone",
+    "subtitle": "Pas de carte bancaire, pas de compte à créer chez nous. Vous choisissez, vous payez en BIF, nous activons.",
+    "promise": "Nous ne demandons jamais votre mot de passe. L’abonnement est activé sur votre propre compte.",
+    "cta": "Choisir un service",
+    "steps": {
+      "choose": {
+        "title": "Choisissez votre service",
+        "desc": "Sélectionnez le service et la formule. Le prix est affiché directement en BIF."
+      },
+      "pay": {
+        "title": "Payez en BIF",
+        "desc": "Envoyez le montant exact par Lumicash ou EcoCash au numéro indiqué."
+      },
+      "send": {
+        "title": "Envoyez la capture sur WhatsApp",
+        "desc": "Un bouton ouvre WhatsApp avec votre commande déjà écrite. Joignez la capture du paiement."
+      },
+      "activate": {
+        "title": "C’est activé",
+        "desc": "Nous activons l’abonnement sur votre compte et vous confirmons sur WhatsApp."
+      }
+    },
+    "visual": {
+      "p1": "Go",
+      "p2": "Plus",
+      "p3": "Pro",
+      "screenshot": "capture-paiement.jpg",
+      "active": "Abonnement activé"
+    }
+  },
+  "trust": {
+    "eyebrow": "Confiance",
+    "title": "Pensé pour votre tranquillité",
+    "items": {
+      "ownAccount": {
+        "title": "Votre compte, votre nom",
+        "desc": "L'abonnement est activé sur votre propre compte. Il vous appartient."
+      },
+      "noPassword": {
+        "title": "Jamais de mot de passe",
+        "desc": "Nous ne vous demanderons jamais votre mot de passe. Jamais."
+      },
+      "bif": {
+        "title": "Prix en BIF",
+        "desc": "Vous payez en francs burundais, avec les moyens que vous utilisez déjà."
+      },
+      "support": {
+        "title": "Suivi sur WhatsApp",
+        "desc": "Une question ? Nous répondons sur WhatsApp à chaque étape."
+      }
+    }
+  },
+  "faq": {
+    "eyebrow": "FAQ",
+    "title": "Questions fréquentes",
+    "items": {
+      "order": {
+        "q": "Comment commander ?",
+        "a": "Choisissez un service et une formule, payez avec Lumicash ou EcoCash, puis envoyez-nous la capture du paiement sur WhatsApp. On s’occupe du reste."
+      },
+      "time": {
+        "q": "Quand mon abonnement sera-t-il actif ?",
+        "a": "Nous commençons dès que votre paiement est vérifié, et nous vous prévenons sur WhatsApp quand c’est prêt."
+      },
+      "methods": {
+        "q": "Comment payer ?",
+        "a": "Avec Lumicash ou EcoCash. Le numéro où envoyer l’argent et le montant exact s’affichent quand vous commandez."
+      },
+      "other": {
+        "q": "Mon service n’est pas dans la liste, que faire ?",
+        "a": "Choisissez « Autre service » ou écrivez-nous sur WhatsApp en précisant l’application ou l’achat souhaité. Nous vous répondons rapidement avec un prix."
+      },
+      "account": {
+        "q": "L’abonnement est-il à mon nom ?",
+        "a": "Oui. Il est activé sur votre propre compte, il reste donc à vous."
+      },
+      "card": {
+        "q": "Ai-je besoin d’une carte bancaire ?",
+        "a": "Non. Vous payez en francs burundais avec Lumicash ou EcoCash. Pas besoin de carte bancaire."
+      },
+      "fees": {
+        "q": "Y a-t-il des frais en plus ?",
+        "a": "Non. Le total affiché au moment de la commande est exactement ce que vous payez."
+      },
+      "duration": {
+        "q": "Puis-je payer pour plusieurs mois ?",
+        "a": "Oui. Choisissez la durée au moment de commander, le total se met à jour tout de suite."
+      },
+      "help": {
+        "q": "Et si j’ai un problème ?",
+        "a": "Écrivez-nous sur WhatsApp. Nous sommes là pour vous aider à chaque étape."
+      },
+      "language": {
+        "q": "Dans quelles langues répondez-vous ?",
+        "a": "En français et en anglais. Écrivez-nous dans celle que vous préférez."
+      }
+    }
+  },
+  "cta": {
+    "title": "Prêt à activer votre abonnement ?",
+    "subtitle": "Écrivez-nous sur WhatsApp, nous vous guidons pas à pas.",
+    "button": "Commencer sur WhatsApp",
+    "whatsappText": "Bonjour Imara Pay, je voudrais activer un abonnement."
+  },
+  "footer": {
+    "tagline": "Payez vos abonnements internationaux en francs burundais. Le compte reste à votre nom.",
+    "rights": "© {year} Imara Pay. Tous droits réservés."
+  },
+  "whatsapp": {
+    "label": "Discuter sur WhatsApp",
+    "prefill": "Bonjour Imara Pay, j'ai une question."
+  },
+  "faqPage": {
+    "metaTitle": "FAQ & contact — Imara Pay",
+    "eyebrow": "Aide",
+    "title": "Questions fréquentes & contact",
+    "subtitle": "Tout ce qu’il faut savoir avant de commander. Une autre question ? Écrivez-nous.",
+    "contactTitle": "Nous contacter",
+    "contactSubtitle": "Nous répondons à chaque message, en français ou en anglais.",
+    "whatsappDesc": "Le moyen le plus rapide pour une question ou le suivi d’une commande.",
+    "whatsappButton": "Écrire sur WhatsApp",
+    "whatsappText": "Bonjour Imara Pay, j’ai une question.",
+    "emailDesc": "Pour les demandes qui ne sont pas urgentes.",
+    "emailSubject": "Question sur Imara Pay",
+    "emailButton": "Envoyez-nous un email"
+  },
+  "servicesPage": {
+    "metaTitle": "Services et prix en BIF — Imara Pay",
+    "eyebrow": "Services & prix",
+    "title": "Tout ce que vous pouvez payer avec nous",
+    "subtitle": "Les prix sont affichés en francs burundais. Choisissez un service, payez par Lumicash ou EcoCash, puis envoyez la capture d’écran sur WhatsApp.",
+    "all": "Tous",
+    "filterLabel": "Filtrer par catégorie",
+    "order": "Commander",
+    "categories": {
+      "AI": "IA",
+      "CREATIVE": "Créatif",
+      "STREAMING": "Streaming",
+      "MUSIC": "Musique",
+      "GAMING": "Jeux",
+      "PRODUCTIVITY": "Productivité",
+      "OTHER": "Autre"
+    },
+    "updatedToday": "Prix mis à jour aujourd’hui à {time}",
+    "updatedOn": "Prix mis à jour le {date} à {time}"
+  },
+  "order": {
+    "metaTitle": "Payer {service} en BIF — Imara Pay",
+    "back": "Tous les services",
+    "step1": "Choisissez votre formule",
+    "step2": "Vos informations",
+    "step3": "Payez",
+    "stepQuote": "Envoyez votre demande",
+    "period": {
+      "MONTH": "/ mois",
+      "YEAR": "/ an",
+      "ONE_TIME": ""
+    },
+    "method": "Moyen de paiement",
+    "methods": {
+      "LUMICASH": "Lumicash",
+      "ECOCASH": "EcoCash"
+    },
+    "amountToPay": "Montant exact à payer",
+    "copy": "Copier",
+    "copied": "Copié !",
+    "payNote": "Payez exactement ce montant par {method}, puis faites une capture d’écran du message de confirmation. Besoin du numéro où envoyer ? Demandez-le-nous sur WhatsApp.",
+    "sendButton": "Envoyer sur WhatsApp",
+    "quoteButton": "Envoyer ma demande sur WhatsApp",
+    "quoteHint": "Nous vous répondons avec le prix en BIF et les instructions de paiement.",
+    "errors": {
+      "required": "Ce champ est obligatoire.",
+      "tooLong": "Texte trop long.",
+      "email": "Adresse email invalide.",
+      "url": "Lien invalide (il doit commencer par https://).",
+      "password": "Ne saisissez jamais de mot de passe ou de code ici.",
+      "screenshotRequired": "Ajoutez la capture d’écran du paiement.",
+      "fileType": "Seules les images sont acceptées (PNG, JPG, WEBP).",
+      "fileSize": "Image trop lourde : 5 Mo maximum."
+    },
+    "msg": {
+      "hello": "Bonjour Imara Pay 👋",
+      "code": "Code de commande : {code}",
+      "paid": "J’ai payé pour : {service} — {plan}",
+      "quote": "Je souhaite un devis pour un service.",
+      "amount": "Montant : {amount}",
+      "method": "Moyen de paiement : {method}",
+      "screenshot": "📎 Je joins la capture d’écran du paiement.",
+      "duration": "Durée : {duration}"
+    },
+    "stepSend": "Envoyez la capture du paiement",
+    "durationNote": "Votre abonnement sera actif pendant {count} mois. Nous le renouvelons pour vous chaque mois.",
+    "durationLabel": "Durée",
+    "quantity": "Quantité",
+    "total": "Total à payer",
+    "uploadTitle": "Ajoutez la capture d’écran du paiement",
+    "uploadHint": "Touchez pour choisir l’image, ou glissez-la ici. PNG, JPG ou WEBP, 5 Mo max.",
+    "uploadReady": "Capture prête",
+    "orderCode": "Commande {code}",
+    "uploadChange": "Changer",
+    "uploadRemove": "Retirer",
+    "uploadPreviewAlt": "Aperçu de la capture du paiement",
+    "uploadPrivacy": "La capture reste sur votre téléphone : elle est envoyée seulement à notre WhatsApp.",
+    "sendHintShare": "Sur téléphone, choisissez WhatsApp puis la discussion Imara Pay ({number}). Votre commande est aussi copiée : collez-la si elle n’apparaît pas.",
+    "fallbackTitle": "WhatsApp est ouvert avec votre commande",
+    "fallbackDesc": "Joignez la capture d’écran (icône 📎) puis appuyez sur Envoyer.",
+    "duration": {
+      "MONTH": "{count, plural, one {# mois} other {# mois}}",
+      "YEAR": "{count, plural, one {# an} other {# ans}}",
+      "ONE_TIME": "× {count}"
+    },
+    "planLabel": "Formule",
+    "summaryTitle": "Votre commande",
+    "summaryDuration": "Durée",
+    "summaryMethod": "Paiement",
+    "stepDone": "Fait",
+    "progressPlan": "Formule choisie",
+    "progressPaid": "Capture du paiement ajoutée",
+    "progressSend": "Commande envoyée sur WhatsApp",
+    "trust1": "L’abonnement est à votre nom, sur votre propre compte.",
+    "trust2": "Activé dès que nous avons vérifié votre paiement.",
+    "trust3": "Une question ? Nous répondons sur WhatsApp à chaque étape.",
+    "missingScreenshot": "Ajoutez la capture du paiement pour envoyer votre commande."
+  }
+}

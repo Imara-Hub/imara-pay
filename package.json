@@ -1,0 +1,20 @@
+{
+  "name": "imara-pay",
+  "private": true,
+  "description": "Imara Pay — pay international subscriptions in BIF. Monorepo: backend (Express API) + frontend (Next.js).",
+  "packageManager": "yarn@4.19.0",
+  "workspaces": [
+    "backend",
+    "frontend"
+  ],
+  "scripts": {
+    "dev:backend": "yarn workspace @imara/backend dev",
+    "dev:frontend": "yarn workspace @imara/frontend dev",
+    "build": "yarn workspace @imara/backend build && yarn workspace @imara/frontend build",
+    "test": "yarn workspace @imara/backend test",
+    "typecheck": "yarn workspace @imara/backend typecheck && yarn workspace @imara/frontend typecheck"
+  },
+  "engines": {
+    "node": ">=22.9"
+  }
+}

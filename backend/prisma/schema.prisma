@@ -1,0 +1,321 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+/* ── Catalog ─────────────────────────────────────────────────────────────── */
+
+enum ServiceCategory {
+  AI
+  CREATIVE
+  STREAMING
+  MUSIC
+  GAMING
+  PRODUCTIVITY
+  OTHER
+}
+
+enum BillingPeriod {
+  MONTH
+  YEAR
+  ONE_TIME
+}
+
+enum FieldType {
+  TEXT
+  URL
+  ID
+  EMAIL
+}
+
+model Service {
+  id            String           @id @default(cuid())
+  slug          String           @unique
+  name          String
+  /// key of the logo on the frontend (null = generic icon)
+  brand         String?
+  category      ServiceCategory
+  descriptionFr String
+  descriptionEn String
+  featured      Boolean          @default(false)
+  active        Boolean          @default(true)
+  sortOrder     Int              @default(0)
+  plans         Plan[]
+  fields        ChecklistField[]
+  orders        Order[]
+  createdAt     DateTime         @default(now())
+  updatedAt     DateTime         @updatedAt
+
+  @@index([active, sortOrder])
+}
+
+model Plan {
+  /// readable id used in URLs and orders, e.g. "chatgpt-plus"
+  id           String        @id
+  serviceId    String
+  service      Service       @relation(fields: [serviceId], references: [id], onDelete: Cascade)
+  name         String
+  period       BillingPeriod
+  /// what WE pay, in USD. SERVER ONLY.
+  costUsd      Decimal       @db.Decimal(10, 2)
+  /// null = global default from Settings
+  marginPct    Decimal?      @db.Decimal(6, 4)
+  minProfitBif Int?
+  active       Boolean       @default(true)
+  sortOrder    Int           @default(0)
+  orders       Order[]
+  createdAt    DateTime      @default(now())
+  updatedAt    DateTime      @updatedAt
+
+  @@index([serviceId, sortOrder])
+}
+
+/// One item of the "what you need to send" checklist. Never a password (checked on save).
+model ChecklistField {
+  id        String    @id @default(cuid())
+  serviceId String
+  service   Service   @relation(fields: [serviceId], references: [id], onDelete: Cascade)
+  key       String
+  labelFr   String
+  labelEn   String
+  type      FieldType
+  required  Boolean   @default(true)
+  helpFr    String?
+  helpEn    String?
+  sortOrder Int       @default(0)
+
+  @@unique([serviceId, key])
+}
+
+/* ── Pricing settings (single row, id = 1) ───────────────────────────────── */
+
+model Settings {
+  id                  Int      @id @default(1)
+  /// payment fees on the USD side, e.g. 0.03 = 3%
+  feePct              Decimal  @default(0.03) @db.Decimal(6, 4)
+  /// safety buffer on the exchange rate, e.g. 0.02 = 2%
+  rateBufferPct       Decimal  @default(0.02) @db.Decimal(6, 4)
+  /// final prices rounded UP to a multiple of this (500 or 1000)
+  roundingStep        Int      @default(1000)
+  defaultMarginPct    Decimal  @default(0.15) @db.Decimal(6, 4)
+  defaultMinProfitBif Int      @default(5000)
+  /// how long an order's price stays valid
+  priceLockMinutes    Int      @default(60)
+  /// refuse an automatic rate that moved more than this vs the last good one
+  maxRateChangePct    Decimal  @default(0.10) @db.Decimal(6, 4)
+  /// manual rate (BIF per USD) that wins over the automatic one while set
+  rateOverrideBif     Decimal? @db.Decimal(12, 4)
+  updatedAt           DateTime @updatedAt
+}
+
+/* ── Exchange rates: every attempt is stored (history + "last good rate") ── */
+
+enum RateSource {
+  BINANCE_P2P
+  MANUAL
+  OVERRIDE
+}
+
+enum RateStatus {
+  /// passed every check, used for prices
+  APPLIED
+  /// moved too much vs the last good rate: NOT used
+  REJECTED
+  /// Binance unreachable / too few ads: nothing new
+  FAILED
+}
+
+model ExchangeRate {
+  id          String     @id @default(cuid())
+  source      RateSource
+  /// what the source gave (median of the best ads); null when the fetch failed
+  rawRate     Decimal?   @db.Decimal(12, 4)
+  /// the rate prices use after this attempt (BIF per 1 USD)
+  appliedRate Decimal    @db.Decimal(12, 4)
+  isOverride  Boolean    @default(false)
+  status      RateStatus
+  /// failure reason / rejected change %, for the admin
+  note        String?
+  createdAt   DateTime   @default(now())
+
+  @@index([createdAt])
+  @@index([status, createdAt])
+}
+
+/* ── Orders ──────────────────────────────────────────────────────────────── */
+
+enum OrderStatus {
+  /// "Other service": no price yet, we reply with a quote on WhatsApp
+  QUOTE_REQUESTED
+  PENDING_PAYMENT
+  PAYMENT_SUBMITTED
+  PAID
+  ACTIVATING
+  ACTIVATED
+  FAILED
+  REFUNDED
+  EXPIRED
+}
+
+enum PaymentMethod {
+  LUMICASH
+  ECOCASH
+  BANK_TRANSFER
+}
+
+model Order {
+  id              String        @id @default(cuid())
+  /// short public code given to the customer, e.g. "IP-7K3P9Q" (random, not guessable)
+  code            String        @unique
+  serviceId       String
+  service         Service       @relation(fields: [serviceId], references: [id])
+  /// null for quote requests
+  planId          String?
+  plan            Plan?         @relation(fields: [planId], references: [id])
+  status          OrderStatus
+  paymentMethod   PaymentMethod
+  /// checklist answers, { fieldKey: value }. Never a password.
+  details         Json          @default("{}")
+  locale          String        @default("fr")
+
+  /// how many periods (months / years) or units were bought
+  quantity        Int           @default(1)
+
+  /// ── locked at creation: later rate changes never affect this order ──
+  /// total price = unit price × quantity
+  priceBif        Int?
+  /// market rate (BIF per USD) at creation, before the safety buffer: turns actualCostUsd into BIF
+  appliedRate     Decimal?      @db.Decimal(12, 4)
+  /// effective rate = applied rate × (1 + buffer)
+  rateUsed        Decimal?      @db.Decimal(12, 4)
+  expectedCostBif Int?
+  priceValidUntil DateTime?
+  /// total the order page showed the customer (info only, sent by the browser: compare with the screenshot)
+  shownPriceBif   Int?
+
+  /// entered by the admin after buying the subscription
+  actualCostUsd   Decimal?      @db.Decimal(10, 2)
+  activatedAt     DateTime?
+  expiresAt       DateTime?
+  /// activation notes: admin only, never shown to customers
+  internalNotes   String?
+
+  statusLogs      StatusLog[]
+  createdAt       DateTime      @default(now())
+  updatedAt       DateTime      @updatedAt
+
+  @@index([status, createdAt])
+  @@index([createdAt])
+}
+
+/// Every status change (who, when, from, to).
+model StatusLog {
+  id        String       @id @default(cuid())
+  orderId   String
+  order     Order        @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  from      OrderStatus?
+  to        OrderStatus
+  /// admin email, or "system" / "customer"
+  by        String
+  note      String?
+  createdAt DateTime     @default(now())
+
+  @@index([orderId, createdAt])
+}
+
+/* ── Admin ───────────────────────────────────────────────────────────────── */
+
+enum AdminRole {
+  /// everything, including prices, settings, finance and the team
+  OWNER
+  /// orders only
+  STAFF
+}
+
+model AdminUser {
+  id              String         @id @default(cuid())
+  email           String         @unique
+  role            AdminRole      @default(STAFF)
+  /// scrypt hash (see src/lib/auth/password.ts). Never the password itself.
+  passwordHash    String
+  /// TOTP secret, AES-256-GCM encrypted with TOTP_ENCRYPTION_KEY
+  totpSecretEnc   String?
+  /// secret shown during setup, until the first code is confirmed
+  totpPendingEnc  String?
+  totpEnabled     Boolean        @default(false)
+  /// last accepted TOTP time step: a code can't be used twice
+  totpLastStep    Int?
+  lastLoginAt     DateTime?
+  sessions        AdminSession[]
+  invitesSent     AdminInvite[]
+  qrLogins        AdminQrLogin[]
+  createdAt       DateTime       @default(now())
+  updatedAt       DateTime       @updatedAt
+}
+
+/// Login sessions. The cookie holds a random token; only its SHA-256 hash is stored.
+model AdminSession {
+  id           String    @id @default(cuid())
+  tokenHash    String    @unique
+  adminId      String
+  admin        AdminUser @relation(fields: [adminId], references: [id], onDelete: Cascade)
+  /// false until the 2-step code is entered (then a NEW session replaces this one)
+  mfaPassed    Boolean   @default(false)
+  totpAttempts Int       @default(0)
+  expiresAt    DateTime
+  createdAt    DateTime  @default(now())
+  ip           String?
+  userAgent    String?
+
+  @@index([adminId])
+  @@index([expiresAt])
+}
+
+/// One-time link to join the team. The link holds a random token; only its SHA-256 hash is stored.
+model AdminInvite {
+  id          String    @id @default(cuid())
+  tokenHash   String    @unique
+  email       String
+  role        AdminRole @default(STAFF)
+  createdById String?
+  createdBy   AdminUser? @relation(fields: [createdById], references: [id], onDelete: SetNull)
+  expiresAt   DateTime
+  usedAt      DateTime?
+  createdAt   DateTime  @default(now())
+
+  @@index([email])
+}
+
+enum QrLoginStatus {
+  PENDING
+  APPROVED
+  DENIED
+  USED
+}
+
+/// "Scan to log in": a computer shows a QR code, a team member's signed-in phone approves it,
+/// and the computer gets a session for that member. Lives 2 minutes. Only hashes are stored.
+model AdminQrLogin {
+  id          String        @id @default(cuid())
+  /// SHA-256 of the secret kept by the computer in an httpOnly cookie: only that computer can collect the session
+  pollHash    String        @unique
+  /// SHA-256 of the key inside the QR code: only someone who saw the QR can approve
+  scanHash    String        @unique
+  /// number shown on the computer; the phone must pick it among three (stops approving blindly)
+  matchNumber Int
+  status      QrLoginStatus @default(PENDING)
+  /// who approved (the computer is signed in as this member)
+  adminId     String?
+  admin       AdminUser?    @relation(fields: [adminId], references: [id], onDelete: Cascade)
+  /// the computer asking, shown on the phone before approving
+  ip          String?
+  userAgent   String?
+  expiresAt   DateTime
+  createdAt   DateTime      @default(now())
+
+  @@index([expiresAt])
+}

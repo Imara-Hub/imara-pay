@@ -1,0 +1,23 @@
+{
+  "id": "/admin",
+  "name": "Imara Pay Admin",
+  "short_name": "Imara Admin",
+  "description": "Orders, prices and team of Imara Pay.",
+  "start_url": "/admin",
+  "scope": "/admin",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#FFFFFF",
+  "theme_color": "#0C5856",
+  "lang": "en",
+  "categories": ["business", "productivity"],
+  "icons": [
+    { "src": "/admin-app/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "/admin-app/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "/admin-app/maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ],
+  "shortcuts": [
+    { "name": "Orders that need you", "short_name": "Orders", "url": "/admin/orders", "icons": [{ "src": "/admin-app/icon-192.png", "sizes": "192x192" }] },
+    { "name": "Log in a computer", "short_name": "Scan QR", "url": "/admin/scan", "icons": [{ "src": "/admin-app/icon-192.png", "sizes": "192x192" }] }
+  ]
+}
