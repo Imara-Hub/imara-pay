@@ -6,11 +6,11 @@
  * search engines); typing then filters instantly. ?q= and ?cat= keep the state in the address,
  * so a search can be shared or opened from the home page.
  */
-import { Box, chakra, HStack, Input, SimpleGrid, Stack, Text } from '@chakra-ui/react';
+import { Box, chakra, Container, HStack, Input, SimpleGrid, Stack, Text } from '@chakra-ui/react';
 import type { BillingPeriod, PublicService, ServiceCategory } from '@imara/backend/contracts';
 import { formatBif } from '@imara/backend/contracts/helpers';
 import { ArrowRight, Search, X } from 'lucide-react';
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { type ReactNode, useEffect, useMemo, useRef, useState } from 'react';
 import { Link } from '@/i18n/navigation';
 import { ServiceTile } from './ServiceTile';
 
@@ -46,7 +46,13 @@ export function ServiceCatalog({
   labels,
   initialQuery,
   initialCategory,
+  heading,
+  decor,
 }: {
+  /** title block shown in the green header, above the search bar */
+  heading: ReactNode;
+  /** background shapes of the green header */
+  decor?: ReactNode;
   services: PublicService[];
   locale: 'fr' | 'en';
   labels: CatalogLabels;
@@ -97,79 +103,92 @@ export function ServiceCatalog({
 
   return (
     <>
-      {/* Search + categories */}
-      <Stack gap={3} mb={8} align="center">
-        <Box asChild w="full" maxW="2xl">
-          <form role="search" action={locale === 'en' ? '/en/services' : '/services'} onSubmit={(e) => {
-              e.preventDefault();
-              input.current?.blur(); // close the phone keyboard so the results are visible
-            }}>
-            <Box position="relative">
-              <Box position="absolute" left={5} top="50%" transform="translateY(-50%)" color="brand.600" pointerEvents="none" display="flex" zIndex={1}>
-                <Search size={20} />
-              </Box>
-              <Input
-                ref={input}
-                type="search"
-                name="q"
-                value={q}
-                onChange={(e) => setQ(e.target.value)}
-                placeholder={labels.searchPlaceholder}
-                aria-label={labels.searchLabel}
-                autoComplete="off"
-                enterKeyHint="search"
-                h={14}
-                pl={14}
-                pr={12}
-                rounded="full"
-                bg="white"
-                fontSize="md"
-                borderWidth="1px"
-                borderColor="brand.100"
-                boxShadow="0 10px 24px -14px rgba(12,88,86,0.35)"
-                _focusVisible={{ borderColor: 'brand.500', outline: '3px solid', outlineColor: 'brand.100' }}
-                css={{ '&::-webkit-search-cancel-button': { display: 'none' } }}
-              />
-              {q && (
-                <chakra.button
-                  type="button"
-                  aria-label={labels.clear}
-                  onClick={() => {
-                    setQ('');
-                    input.current?.focus();
-                  }}
-                  position="absolute"
-                  right={3}
-                  top="50%"
-                  transform="translateY(-50%)"
-                  w={8}
-                  h={8}
-                  rounded="full"
-                  display="grid"
-                  placeItems="center"
-                  color="gray.500"
-                  _hover={{ bg: 'brand.50', color: 'brand.700' }}
-                >
-                  <X size={18} />
-                </chakra.button>
-              )}
+      {/* Green header: title, then the search bar right under it */}
+      <Box position="relative" overflow="hidden" bgGradient="to-br" gradientFrom="brand.600" gradientTo="brand.900" color="white" pt={{ base: 12, md: 16 }} pb={{ base: 10, md: 14 }}>
+        {decor}
+        <Container maxW="4xl" position="relative">
+          <Stack gap={{ base: 7, md: 9 }} align="center">
+            {heading}
+            <Box asChild w="full" maxW="2xl">
+              <form
+                role="search"
+                action={locale === 'en' ? '/en/services' : '/services'}
+                onSubmit={(e) => {
+                  e.preventDefault();
+                  input.current?.blur(); // close the phone keyboard so the results are visible
+                }}
+              >
+                <Box position="relative">
+                  <Box position="absolute" left={5} top="50%" transform="translateY(-50%)" color="brand.600" pointerEvents="none" display="flex" zIndex={1}>
+                    <Search size={22} />
+                  </Box>
+                  <Input
+                    ref={input}
+                    type="search"
+                    name="q"
+                    value={q}
+                    onChange={(e) => setQ(e.target.value)}
+                    placeholder={labels.searchPlaceholder}
+                    aria-label={labels.searchLabel}
+                    autoComplete="off"
+                    enterKeyHint="search"
+                    h={{ base: 14, md: 16 }}
+                    pl={14}
+                    pr={12}
+                    rounded="full"
+                    bg="white"
+                    color="brand.900"
+                    fontSize={{ base: 'md', md: 'lg' }}
+                    borderWidth="0"
+                    boxShadow="0 18px 40px -18px rgba(0,0,0,0.55)"
+                    _placeholder={{ color: 'gray.500' }}
+                    _focusVisible={{ outline: '3px solid', outlineColor: 'accent.400', outlineOffset: '2px' }}
+                    css={{ '&::-webkit-search-cancel-button': { display: 'none' } }}
+                  />
+                  {q && (
+                    <chakra.button
+                      type="button"
+                      aria-label={labels.clear}
+                      onClick={() => {
+                        setQ('');
+                        input.current?.focus();
+                      }}
+                      position="absolute"
+                      right={3}
+                      top="50%"
+                      transform="translateY(-50%)"
+                      w={9}
+                      h={9}
+                      rounded="full"
+                      display="grid"
+                      placeItems="center"
+                      color="gray.500"
+                      cursor="pointer"
+                      _hover={{ bg: 'brand.50', color: 'brand.700' }}
+                    >
+                      <X size={18} />
+                    </chakra.button>
+                  )}
+                </Box>
+              </form>
             </Box>
-          </form>
-        </Box>
+          </Stack>
+        </Container>
+      </Box>
 
+      <Container maxW="6xl" pt={{ base: 6, md: 8 }} pb={{ base: 16, md: 24 }}>
+        {/* Category bar: its own row under the header (scrolls sideways on phones) */}
         {categories.length > 1 && (
           <HStack
             as="nav"
             aria-label={labels.filterLabel}
             gap={2}
-            p={2}
-            rounded="full"
-            bg="white"
-            boxShadow="0 6px 18px -10px rgba(12,88,86,0.25)"
+            mb={{ base: 5, md: 6 }}
+            pb={1}
             overflowX="auto"
-            css={{ scrollbarWidth: 'none' }}
-            w="fit-content"
-            maxW="full"
+            flexWrap={{ base: 'nowrap', md: 'wrap' }}
+            justify={{ base: 'flex-start', md: 'center' }}
+            css={{ scrollbarWidth: 'none', '&::-webkit-scrollbar': { display: 'none' } }}
           >
             <Pill label={labels.all} active={!cat} onClick={() => setCat(null)} />
             {categories.map((c) => (
@@ -179,11 +198,10 @@ export function ServiceCatalog({
         )}
 
         {words.length > 0 && list.length > 0 && (
-          <Text fontSize="sm" color="gray.600" role="status">
+          <Text fontSize="sm" color="gray.600" role="status" mb={4} textAlign={{ base: 'left', md: 'center' }}>
             {labels.results.replace('{count}', String(list.length))}
           </Text>
         )}
-      </Stack>
 
       {list.length === 0 ? (
         <Stack role="status" align="center" textAlign="center" gap={3} p={{ base: 8, md: 12 }} rounded="xl" bg="white" boxShadow="0 6px 18px -10px rgba(12,88,86,0.25)">
@@ -204,6 +222,7 @@ export function ServiceCatalog({
           ))}
         </SimpleGrid>
       )}
+      </Container>
     </>
   );
 }
@@ -287,10 +306,12 @@ function Pill({ label, active, onClick }: { label: string; active: boolean; onCl
       fontWeight="bold"
       whiteSpace="nowrap"
       cursor="pointer"
-      bg={active ? 'brand.600' : 'transparent'}
+      borderWidth="1px"
+      borderColor={active ? 'brand.600' : 'brand.100'}
+      bg={active ? 'brand.600' : 'white'}
       color={active ? 'white' : 'brand.700'}
-      _hover={active ? undefined : { bg: 'brand.50' }}
-      transition="background .2s"
+      _hover={active ? undefined : { bg: 'brand.50', borderColor: 'brand.200' }}
+      transition="background .2s, border-color .2s"
     >
       {label}
     </chakra.button>

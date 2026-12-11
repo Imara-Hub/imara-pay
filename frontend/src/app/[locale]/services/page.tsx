@@ -4,11 +4,9 @@
  */
 import { Box, Container, Heading, HStack, Stack, Text } from '@chakra-ui/react';
 import { SERVICE_CATEGORIES, type ServiceCategory } from '@imara/backend/contracts';
-import { Clock } from 'lucide-react';
 import type { Metadata } from 'next';
 import { getTranslations, setRequestLocale } from 'next-intl/server';
 import { Arc, Triangle } from '@/components/public/Motifs';
-import { PricesUpdated } from '@/components/public/PricesUpdated';
 import { ServiceCatalog } from '@/components/public/ServiceCatalog';
 import type { Locale } from '@/i18n/routing';
 import { getServices } from '@/lib/api';
@@ -34,40 +32,40 @@ export default async function ServicesPage({ params, searchParams }: Props) {
   const data = await getServices();
   const all = data?.services ?? [];
 
+  const heading = (
+    <Stack gap={4} align="center" textAlign="center">
+      <HStack gap={2} color="accent.300" fontSize="sm" fontWeight="bold" letterSpacing="0.12em" textTransform="uppercase">
+        <Triangle size={11} />
+        <Text>{t('eyebrow')}</Text>
+      </HStack>
+      <Heading as="h1" fontSize={{ base: '4xl', md: '5xl' }} letterSpacing="-0.035em" fontWeight="extrabold">
+        {t('title')}
+      </Heading>
+      <Text color="whiteAlpha.800" fontSize={{ base: 'md', md: 'lg' }} maxW="2xl">
+        {t('subtitle')}
+      </Text>
+    </Stack>
+  );
+
   return (
     <>
-      {/* Header band */}
-      <Box position="relative" overflow="hidden" bgGradient="to-br" gradientFrom="brand.600" gradientTo="brand.900" color="white" pt={{ base: 12, md: 16 }} pb={{ base: 20, md: 24 }}>
-        <Arc position="absolute" top="-30px" left="-5%" w="110%" h="220px" color="whiteAlpha.100" />
-        <Container maxW="4xl" position="relative">
-          <Stack gap={4} align="center" textAlign="center">
-            <HStack gap={2} color="accent.300" fontSize="sm" fontWeight="bold" letterSpacing="0.12em" textTransform="uppercase">
-              <Triangle size={11} />
-              <Text>{t('eyebrow')}</Text>
-            </HStack>
-            <Heading as="h1" fontSize={{ base: '4xl', md: '5xl' }} letterSpacing="-0.035em" fontWeight="extrabold">
-              {t('title')}
-            </Heading>
-            <Text color="whiteAlpha.800" fontSize={{ base: 'md', md: 'lg' }} maxW="2xl">
-              {t('subtitle')}
-            </Text>
-            {data && (
-              <HStack gap={2} fontSize="sm" color="whiteAlpha.800">
-                <Clock size={15} />
-                <PricesUpdated iso={data.pricesUpdatedAt} />
-              </HStack>
-            )}
-          </Stack>
-        </Container>
-      </Box>
-
-      <Container maxW="6xl" mt={{ base: -10, md: -12 }} pb={{ base: 16, md: 24 }} position="relative">
-        {!data ? (
-          <Box p={8} rounded="lg" bg="white" boxShadow="0 6px 18px -10px rgba(12,88,86,0.25)" textAlign="center" color="brand.800">
-            {ts('unavailable')}
+      {!data ? (
+        <>
+          <Box position="relative" overflow="hidden" bgGradient="to-br" gradientFrom="brand.600" gradientTo="brand.900" color="white" pt={{ base: 12, md: 16 }} pb={{ base: 12, md: 16 }}>
+            <Container maxW="4xl" position="relative">
+              {heading}
+            </Container>
           </Box>
-        ) : (
+          <Container maxW="6xl" py={{ base: 10, md: 14 }}>
+            <Box p={8} rounded="lg" bg="white" boxShadow="0 6px 18px -10px rgba(12,88,86,0.25)" textAlign="center" color="brand.800">
+              {ts('unavailable')}
+            </Box>
+          </Container>
+        </>
+      ) : (
           <ServiceCatalog
+            heading={heading}
+            decor={<Arc position="absolute" top="-30px" left="-5%" w="110%" h="220px" color="whiteAlpha.100" />}
             services={all}
             locale={locale}
             initialQuery={typeof q === 'string' ? q.slice(0, 80) : ''}
@@ -89,8 +87,7 @@ export default async function ServicesPage({ params, searchParams }: Props) {
               period: { MONTH: to('period.MONTH'), YEAR: to('period.YEAR'), ONE_TIME: to('period.ONE_TIME') },
             }}
           />
-        )}
-      </Container>
+      )}
     </>
   );
 }

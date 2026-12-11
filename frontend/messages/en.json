@@ -201,8 +201,7 @@
       "OTHER": "Other"
     },
     "updatedToday": "Prices updated today at {time}",
-    "updatedOn": "Prices updated on {date} at {time}",
-    "searchPlaceholder": "Search: Netflix, Suno, Canva, VPN…",
+    "searchPlaceholder": "Netflix, Suno, Canva…",
     "searchLabel": "Search for a service",
     "clear": "Clear search",
     "results": "{count} service(s) found",
