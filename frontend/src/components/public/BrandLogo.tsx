@@ -44,6 +44,12 @@ import {
   siV0,
   siWindsurf,
   siHuggingface,
+  siPoe,
+  siHbomax,
+  siParamountplus,
+  siAudible,
+  siTidal,
+  siExpressvpn,
   type SimpleIcon,
 } from 'simple-icons';
 
@@ -108,7 +114,22 @@ export type BrandKey =
   | 'leonardo'
   | 'heygen'
   | 'grok'
-  | 'lovable';
+  | 'lovable'
+  | 'poe'
+  | 'hbomax'
+  | 'paramountplus'
+  | 'audible'
+  | 'tidal'
+  | 'expressvpn'
+  | 'udio'
+  | 'characterai'
+  | 'ideogram'
+  | 'pika'
+  | 'luma'
+  | 'gamma'
+  | 'primevideo'
+  | 'linkedin'
+  | 'freefire';
 
 const SI: Partial<Record<BrandKey, SimpleIcon>> = {
   claude: siClaude,
@@ -149,6 +170,12 @@ const SI: Partial<Record<BrandKey, SimpleIcon>> = {
   v0: siV0,
   windsurf: siWindsurf,
   huggingface: siHuggingface,
+  poe: siPoe,
+  hbomax: siHbomax,
+  paramountplus: siParamountplus,
+  audible: siAudible,
+  tidal: siTidal,
+  expressvpn: siExpressvpn,
 };
 
 /** Display name for each brand (used for alt text and the "more" strip). */
@@ -214,6 +241,21 @@ export const BRAND_TITLES: Record<BrandKey, string> = {
   heygen: "HeyGen",
   grok: "SuperGrok",
   lovable: "Lovable",
+  poe: 'Poe',
+  hbomax: 'HBO Max',
+  paramountplus: 'Paramount+',
+  audible: 'Audible',
+  tidal: 'TIDAL',
+  expressvpn: 'ExpressVPN',
+  udio: 'Udio',
+  characterai: 'Character.AI',
+  ideogram: 'Ideogram',
+  pika: 'Pika',
+  luma: 'Luma Dream Machine',
+  gamma: 'Gamma',
+  primevideo: 'Prime Video',
+  linkedin: 'LinkedIn Premium',
+  freefire: 'Free Fire',
 };
 
 /** Adobe "A" mark (formerly in Simple Icons, CC0). */
@@ -321,6 +363,15 @@ const ADOBE_APPS: Partial<Record<BrandKey, { box: string; svg: string }>> = {
  * (we do not copy their official logo artwork).
  */
 const MONOGRAMS: Partial<Record<BrandKey, { text: string; color: string }>> = {
+  udio: { text: 'U', color: '#E4572E' },
+  characterai: { text: 'c.ai', color: '#1F2937' },
+  ideogram: { text: 'Id', color: '#111111' },
+  pika: { text: 'P', color: '#111111' },
+  luma: { text: 'L', color: '#111111' },
+  gamma: { text: 'G', color: '#5B3FD9' },
+  primevideo: { text: 'pv', color: '#00A8E1' },
+  linkedin: { text: 'in', color: '#0A66C2' },
+  freefire: { text: 'FF', color: '#F28C1B' },
 };
 
 /** Official brand color (hex without #) — used for the colored version of each logo. */

@@ -51,7 +51,9 @@
     "otherName": "Other service",
     "unavailable": "Prices are temporarily unavailable. Please try again in a few minutes or message us on WhatsApp.",
     "otherTitle": "Another service?",
-    "otherCta": "Ask for a price"
+    "otherCta": "Ask for a price",
+    "searchPlaceholder": "Netflix, Suno, Canva…",
+    "searchButton": "Search"
   },
   "how": {
     "eyebrow": "How it works",
@@ -199,7 +201,14 @@
       "OTHER": "Other"
     },
     "updatedToday": "Prices updated today at {time}",
-    "updatedOn": "Prices updated on {date} at {time}"
+    "updatedOn": "Prices updated on {date} at {time}",
+    "searchPlaceholder": "Search: Netflix, Suno, Canva, VPN…",
+    "searchLabel": "Search for a service",
+    "clear": "Clear search",
+    "results": "{count} service(s) found",
+    "noneTitle": "Nothing found for “{q}”",
+    "noneText": "We also pay for other apps and online purchases. Tell us what you need and we’ll send you the price.",
+    "noneCta": "Ask for a price"
   },
   "order": {
     "metaTitle": "Imara Pay",

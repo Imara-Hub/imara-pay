@@ -1,7 +1,7 @@
 import { Box, Button, Container, HStack, SimpleGrid, Stack, Text } from '@chakra-ui/react';
 import type { PublicService } from '@imara/backend/contracts';
 import { formatBif } from '@imara/backend/contracts/helpers';
-import { ArrowRight, CircleCheck, MessageCircleQuestion, Nfc } from 'lucide-react';
+import { ArrowRight, CircleCheck, MessageCircleQuestion, Nfc, Search } from 'lucide-react';
 import { getLocale, getTranslations } from 'next-intl/server';
 import { Link } from '@/i18n/navigation';
 import { tileFor } from '@/lib/catalog';
@@ -51,6 +51,25 @@ export async function ServicesGrid({ services }: { services: PublicService[] | n
 
       <Container maxW="6xl" position="relative">
         <SectionHeading eyebrow={t('eyebrow')} title={t('title')} subtitle={t('subtitle')} />
+
+        {/* Search: opens /services with the results (plain form, works without JavaScript) */}
+        {services && (
+          <Box asChild maxW="xl" mx="auto" mb={{ base: 8, md: 10 }}>
+            <form role="search" action={locale === 'en' ? '/en/services' : '/services'}>
+              <HStack gap={0} p={1.5} pl={5} rounded="full" bg="white" borderWidth="1px" borderColor="brand.100" boxShadow="0 10px 24px -14px rgba(12,88,86,0.35)" _focusWithin={{ borderColor: 'brand.500' }}>
+                <Box color="brand.600" display="flex" flexShrink={0}>
+                  <Search size={20} />
+                </Box>
+                <Box asChild flex="1" minW={0} h={11} px={3} bg="transparent" fontSize="md" outline="none" css={{ '&::-webkit-search-cancel-button': { display: 'none' } }}>
+                  <input type="search" name="q" required placeholder={t('searchPlaceholder')} aria-label={tc('searchLabel')} autoComplete="off" enterKeyHint="search" />
+                </Box>
+                <Box asChild flexShrink={0} h={11} px={{ base: 4, sm: 6 }} rounded="full" bg="accent.500" color="white" fontWeight="bold" fontSize="sm" cursor="pointer" _hover={{ bg: 'accent.600' }}>
+                  <button type="submit">{t('searchButton')}</button>
+                </Box>
+              </HStack>
+            </form>
+          </Box>
+        )}
 
         {!services && (
           <Text textAlign="center" color="gray.600" mb={8}>

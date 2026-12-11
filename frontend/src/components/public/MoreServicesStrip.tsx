@@ -1,18 +1,20 @@
 import { Box, HStack, Text } from '@chakra-ui/react';
 import type { PublicService } from '@imara/backend/contracts';
-import { getTranslations } from 'next-intl/server';
+import { formatBif } from '@imara/backend/contracts/helpers';
+import { getLocale, getTranslations } from 'next-intl/server';
 import { Link } from '@/i18n/navigation';
 import { isBrandKey } from '@/lib/catalog';
 import { BrandLogo, brandColor } from './BrandLogo';
 import { Triangle } from './Motifs';
 
 /**
- * "And many more": endlessly scrolling row of the other services (from the API),
+ * "And many more": endlessly scrolling row of the other services with their price (from the API),
  * each chip links to its order page. CSS-only animation; the duplicate row that
  * makes the loop seamless is hidden from screen readers and keyboard focus.
  */
 export async function MoreServicesStrip({ services }: { services: PublicService[] }) {
   const t = await getTranslations('services');
+  const locale = (await getLocale()) === 'en' ? 'en' : 'fr';
   if (!services.length) return null;
 
   const row = (hidden: boolean) => (
@@ -39,6 +41,12 @@ export async function MoreServicesStrip({ services }: { services: PublicService[
             <Link href={`/services/${s.slug}`} tabIndex={hidden ? -1 : undefined}>
               {isBrandKey(s.brand) && <BrandLogo brand={s.brand} size={18} color={brandColor(s.brand)} />}
               {s.name}
+              {s.plans.length > 0 && (
+                <Box as="span" fontWeight="bold" color="accent.700">
+                  {s.plans.length > 1 ? `${t('from')} ` : ''}
+                  {formatBif(Math.min(...s.plans.map((p) => p.priceBif)), locale)}
+                </Box>
+              )}
             </Link>
           </Box>
         </li>
@@ -64,7 +72,7 @@ export async function MoreServicesStrip({ services }: { services: PublicService[
           '&:hover .marquee-track': { animationPlayState: 'paused' },
         }}
       >
-        <Box className="marquee-track" display="flex" w="max-content" animation="marquee 50s linear infinite">
+        <Box className="marquee-track" display="flex" w="max-content" animation={`marquee ${Math.max(50, services.length * 2.2)}s linear infinite`}>
           {row(false)}
           {row(true)}
         </Box>
