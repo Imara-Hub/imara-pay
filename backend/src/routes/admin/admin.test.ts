@@ -2,6 +2,7 @@
  * Admin API against a real PostgreSQL (TEST_DATABASE_URL, see backend/.env.test).
  * Skipped when no test database is configured.
  */
+import { createHash } from 'node:crypto';
 import request from 'supertest';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { hashPassword } from '../../lib/auth/password';
@@ -330,6 +331,35 @@ describe.skipIf(!TEST_DB)('admin API (database)', () => {
     expect(session).not.toBe('');
     expect((await request(app).get('/admin/auth/me').set('Cookie', session)).body.email).toBe(EMAIL);
     expect((await status(b.computer)).body).toEqual({ status: 'EXPIRED' }); // used once
+  });
+
+  it('staying signed in: each use pushes the session back to 30 days, never past 90 days after login', async () => {
+    const DAY = 24 * 3600_000;
+    const token = decodeURIComponent(full.slice(full.indexOf('=') + 1));
+    const where = { tokenHash: createHash('sha256').update(token).digest('hex') };
+
+    // almost expired → one request renews it for 30 days, with a fresh cookie
+    await db.adminSession.update({ where, data: { expiresAt: new Date(Date.now() + DAY) } });
+    const me = await request(app).get('/admin/auth/me').set('Cookie', full);
+    expect(me.status).toBe(200);
+    expect(cookieOf(me)).toBe(full);
+    const renewed = (await db.adminSession.findUniqueOrThrow({ where })).expiresAt.getTime();
+    expect(renewed - Date.now()).toBeGreaterThan(29.9 * DAY);
+
+    // just renewed → no new write or cookie for the next hour
+    expect(cookieOf(await request(app).get('/admin/auth/me').set('Cookie', full))).toBe('');
+
+    // logged in 89.5 days ago → extended only up to day 90
+    const createdAt = new Date(Date.now() - 89.5 * DAY);
+    await db.adminSession.update({ where, data: { createdAt, expiresAt: new Date(Date.now() + 3600_000) } });
+    expect((await request(app).get('/admin/auth/me').set('Cookie', full)).status).toBe(200);
+    const capped = (await db.adminSession.findUniqueOrThrow({ where })).expiresAt.getTime();
+    expect(capped).toBeLessThanOrEqual(createdAt.getTime() + 90 * DAY);
+    expect(capped - Date.now()).toBeGreaterThan(0.4 * DAY);
+
+    // past day 90 → signed out
+    await db.adminSession.update({ where, data: { createdAt: new Date(Date.now() - 91 * DAY), expiresAt: new Date(Date.now() - 1000) } });
+    expect((await request(app).get('/admin/auth/me').set('Cookie', full)).status).toBe(401);
   });
 
   it('logout ends the session', async () => {

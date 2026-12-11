@@ -4,6 +4,11 @@
  *
  * The admin UI calls the API through the website's own address (/api/* is forwarded by
  * Next.js), so the cookie belongs to the website: SameSite=Strict works everywhere.
+ *
+ * Staying signed in (the admin lives on a phone): a signed-in session lasts SESSION_IDLE_DAYS
+ * and every use pushes that back, so someone who opens the app at least once a month never has
+ * to log in again, up to SESSION_MAX_DAYS after the login. Then the password + 2-step code are
+ * asked once more. A device can be signed out at any time from the Team page.
  */
 import { createHash, randomBytes } from 'node:crypto';
 import type { Request, RequestHandler, Response } from 'express';
@@ -13,7 +18,13 @@ import { isProd } from '../env';
 
 /** "__Host-" = Secure, whole site, no Domain attribute: can't be set by a subdomain. */
 export const SESSION_COOKIE = isProd ? '__Host-imara_admin' : 'imara_admin';
-export const SESSION_HOURS = 12;
+/** Signed out after this long without using the admin. */
+export const SESSION_IDLE_DAYS = 30;
+/** Signed out this long after the login, even when used every day (a lost phone doesn't stay in forever). */
+export const SESSION_MAX_DAYS = 90;
+/** Extend the session at most once an hour (not a database write on every request). */
+const EXTEND_EVERY_MS = 3600_000;
+const DAY_MS = 24 * 3600_000;
 /** Between the password and the 2-step code. */
 const PENDING_MINUTES = 10;
 
@@ -38,7 +49,7 @@ export function clearSessionCookie(res: Response) {
 /** Creates a session and sets its cookie. `mfaPassed: false` = password OK, 2-step code still needed. */
 export async function startSession(req: Request, res: Response, adminId: string, mfaPassed: boolean) {
   const token = randomBytes(32).toString('base64url');
-  const ms = mfaPassed ? SESSION_HOURS * 3600_000 : PENDING_MINUTES * 60_000;
+  const ms = mfaPassed ? SESSION_IDLE_DAYS * DAY_MS : PENDING_MINUTES * 60_000;
   await getDb().adminSession.create({
     data: {
       tokenHash: hash(token),
@@ -80,10 +91,26 @@ declare module 'express-serve-static-core' {
   }
 }
 
-/** Fully logged in (password + 2-step code). */
-export const requireAdmin: RequestHandler = async (req, _res, next) => {
+/**
+ * Pushes the end of a signed-in session back to SESSION_IDLE_DAYS from now (never past
+ * SESSION_MAX_DAYS after the login) and renews the cookie to match. At most once an hour.
+ */
+async function extendSession(req: Request, res: Response, session: CurrentSession, now = Date.now()) {
+  const target = Math.min(now + SESSION_IDLE_DAYS * DAY_MS, session.createdAt.getTime() + SESSION_MAX_DAYS * DAY_MS);
+  if (target - session.expiresAt.getTime() < EXTEND_EVERY_MS) return;
+  const token = readCookie(req, SESSION_COOKIE);
+  if (!token) return;
+  const expiresAt = new Date(target);
+  await getDb().adminSession.update({ where: { id: session.id }, data: { expiresAt } }).catch(() => {});
+  session.expiresAt = expiresAt;
+  setCookie(res, token, target - now);
+}
+
+/** Fully logged in (password + 2-step code). Each use keeps the session alive (see extendSession). */
+export const requireAdmin: RequestHandler = async (req, res, next) => {
   const session = await readSession(req);
   if (!session || !session.mfaPassed) throw new AppError(401, 'UNAUTHORIZED');
+  await extendSession(req, res, session);
   req.admin = session;
   next();
 };
