@@ -21,7 +21,8 @@
     "db:deploy": "prisma migrate deploy",
     "db:seed": "prisma db seed",
     "db:studio": "prisma studio",
-    "admin:create": "tsx prisma/create-admin.ts"
+    "admin:create": "tsx prisma/create-admin.ts",
+    "admin:demo": "tsx prisma/demo-admin.ts"
   },
   "dependencies": {
     "@prisma/adapter-pg": "7.10.1",
