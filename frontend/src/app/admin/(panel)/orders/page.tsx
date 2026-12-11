@@ -167,9 +167,9 @@ export default function OrdersPage() {
 
   return (
     <Box maxW="1200px">
-      <Flex justify="space-between" align={{ base: 'start', md: 'end' }} mb="5" gap="3" direction={{ base: 'column', md: 'row' }}>
+      <Flex justify="space-between" align="end" mb={{ base: '4', md: '5' }} gap="3">
         <Box>
-          <Heading size="2xl" fontWeight="800">
+          <Heading size={{ base: 'xl', md: '2xl' }} fontWeight="800">
             Orders
           </Heading>
           <Text color="gray.600" fontSize="sm">
@@ -177,7 +177,7 @@ export default function OrdersPage() {
           </Text>
         </Box>
         <HStack gap="2" fontSize="xs" color="gray.500">
-          <Text>{updated ? `Updated ${ago(new Date(updated).toISOString(), now) === 'just now' ? 'just now' : ago(new Date(updated).toISOString(), now) + ' ago'} · refreshes by itself` : ''}</Text>
+          <Text display={{ base: 'none', md: 'block' }}>{updated ? `Updated ${ago(new Date(updated).toISOString(), now) === 'just now' ? 'just now' : ago(new Date(updated).toISOString(), now) + ' ago'} · refreshes by itself` : ''}</Text>
           <IconButton variant="outline" bg="white" size="sm" onClick={() => load()} loading={loading} aria-label="Refresh now">
             <RefreshCw size={15} />
           </IconButton>
@@ -185,7 +185,17 @@ export default function OrdersPage() {
       </Flex>
 
       {/* Overview */}
-      <Grid templateColumns={{ base: 'repeat(2, 1fr)', md: 'repeat(3, 1fr)', xl: me.role === 'OWNER' ? 'repeat(6, 1fr)' : 'repeat(5, 1fr)' }} gap="3" mb="5">
+      {/* phones: one row you swipe sideways; bigger screens: a grid */}
+      <Grid
+        templateColumns={{ base: 'none', md: 'repeat(3, 1fr)', xl: me.role === 'OWNER' ? 'repeat(6, 1fr)' : 'repeat(5, 1fr)' }}
+        gridAutoFlow={{ base: 'column', md: 'row' }}
+        gridAutoColumns={{ base: '132px', md: 'auto' }}
+        overflowX={{ base: 'auto', md: 'visible' }}
+        pb={{ base: '1', md: '0' }}
+        css={{ scrollbarWidth: 'none', scrollSnapType: 'x proximity', '& > *': { scrollSnapAlign: 'start' } }}
+        gap="3"
+        mb="5"
+      >
         <StatCard icon={ShoppingBag} label="New today" value={overview?.newToday} tone="teal" />
         <StatCard icon={AlarmClock} label="Waiting for payment" value={overview?.waitingPayment} tone="yellow" onClick={() => pickView('waiting')} />
         <StatCard
@@ -588,7 +598,7 @@ function StatCard({
         {label}
       </Text>
       {hint && (
-        <Text fontSize="2xs" color="gray.400">
+        <Text fontSize="2xs" color="gray.400" lineClamp={1}>
           {hint}
         </Text>
       )}

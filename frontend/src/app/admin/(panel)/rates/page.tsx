@@ -253,7 +253,8 @@ function RateChart({ data, days, onDays }: { data: Rates; days: number; onDays: 
 
   const ticks: number[] = [];
   for (let t = y0; t <= y1 + tickStep / 1000; t += tickStep) ticks.push(Math.round(t * 1000) / 1000);
-  const dayTicks = days <= 7 ? 7 : days <= 30 ? 5 : 6;
+  // no more date labels than fit (about 80px each), so they never run into each other on a phone
+  const dayTicks = Math.max(2, Math.min(days <= 7 ? 7 : days <= 30 ? 5 : 6, Math.floor(iw / 80)));
   const xTicks = Array.from({ length: dayTicks + 1 }, (_, i) => new Date(t0 + ((t1 - t0) * i) / dayTicks));
 
   function onMove(e: React.MouseEvent<SVGRectElement>) {

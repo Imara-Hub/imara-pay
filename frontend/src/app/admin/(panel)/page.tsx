@@ -67,12 +67,12 @@ export default function DashboardPage() {
 
   return (
     <Box maxW="1280px">
-      <Flex justify="space-between" align={{ base: 'start', md: 'end' }} mb="6" gap="3" direction={{ base: 'column', md: 'row' }}>
+      <Flex justify="space-between" align="end" mb={{ base: '4', md: '6' }} gap="3">
         <Box>
           <Text fontSize="sm" color="gray.500" mb="1">
             {today}
           </Text>
-          <Heading size="2xl" fontWeight="800" letterSpacing="-0.02em">
+          <Heading size={{ base: 'xl', md: '2xl' }} fontWeight="800" letterSpacing="-0.02em">
             {greeting}, {name.charAt(0).toUpperCase() + name.slice(1)}
           </Heading>
         </Box>
@@ -80,11 +80,13 @@ export default function DashboardPage() {
           <Button variant="outline" bg="white" size="sm" onClick={load} loading={loading} aria-label="Refresh">
             <RefreshCw size={15} />
           </Button>
+          <Box display={{ base: "none", md: "block" }}>
           <Link href="/admin/orders">
             <Button size="sm" bg={BRAND_TEAL} color="white" _hover={{ bg: '#0a4846' }}>
               All orders <ArrowRight size={15} />
             </Button>
           </Link>
+          </Box>
         </HStack>
       </Flex>
 
@@ -103,9 +105,14 @@ function Body({ data }: { data: Dashboard }) {
   const waiting = todo.paymentSent.count + todo.toActivate.count + todo.quotes.count;
 
   return (
-    <Stack gap="5">
+    <Stack gap={{ base: '4', md: '5' }}>
+      {/* phones and tablets: what needs doing comes first; big screens show it beside the chart */}
+      <Box display={{ base: 'block', xl: 'none' }}>
+        <TodoCard todo={todo} />
+      </Box>
+
       {/* ── 30-day numbers ─────────────────────────────────── */}
-      <Grid templateColumns={{ base: 'repeat(2, 1fr)', lg: `repeat(${owner ? 4 : 3}, 1fr)` }} gap="4">
+      <Grid templateColumns={{ base: 'repeat(2, 1fr)', lg: `repeat(${owner ? 4 : 3}, 1fr)` }} gap={{ base: '3', md: '4' }}>
         <Kpi icon={ClipboardList} label="Orders" value={String(totals.current.orders)} now={totals.current.orders} before={totals.previous.orders} />
         <Kpi icon={PackageCheck} label="Paid orders" value={String(totals.current.sold)} now={totals.current.sold} before={totals.previous.sold} />
         {owner ? (
@@ -121,7 +128,9 @@ function Body({ data }: { data: Dashboard }) {
       {/* ── chart + to-do ─────────────────────────────────── */}
       <Grid templateColumns={{ base: '1fr', xl: 'minmax(0, 1fr) 380px' }} gap="5" alignItems="stretch">
         <DailyChart days={data.days} owner={owner} />
-        <TodoCard todo={todo} />
+        <Box display={{ base: 'none', xl: 'block' }} minW="0">
+          <TodoCard todo={todo} />
+        </Box>
       </Grid>
 
       {/* ── services, methods, recent ─────────────────────── */}
@@ -146,7 +155,7 @@ function Panel(props: BoxProps) {
 
 function Kpi({ icon: Icon, label, value, now, before, hint, accent }: { icon: LucideIcon; label: string; value: string; now?: number; before?: number; hint?: string; accent?: boolean }) {
   return (
-    <Panel p="5" position="relative" overflow="hidden">
+    <Panel p={{ base: '4', md: '5' }} position="relative" overflow="hidden">
       {accent && <Box position="absolute" inset="0" pointerEvents="none" style={{ background: 'radial-gradient(120% 80% at 100% 0%, rgba(224,120,0,0.10), transparent 60%)' }} />}
       <Flex justify="space-between" align="center" mb="3">
         <Text fontSize="sm" color="gray.600" fontWeight="500">

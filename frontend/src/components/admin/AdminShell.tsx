@@ -4,7 +4,8 @@
  * Admin frame: checks the session (→ login page when there is none), shows the menu for
  * the person's role (staff: orders only), and shares the account with every page (useAdmin).
  * Computers: menu on the left, which folds down to icons only (remembered on this device;
- * shortcut Ctrl/⌘ + B). Phones: top bar + scrollable menu.
+ * shortcut Ctrl/⌘ + B). Phones: slim top bar + app-style tab bar at the bottom; "More" opens
+ * the rest of the menu, the account and log out.
  */
 import { Box, Flex, Spinner, Stack, Text } from '@chakra-ui/react';
 import {
@@ -13,6 +14,7 @@ import {
   Coins,
   LayoutDashboard,
   LogOut,
+  Menu,
   type LucideIcon,
   Package,
   PanelLeftClose,
@@ -20,6 +22,7 @@ import {
   QrCode,
   Settings,
   Users,
+  X,
 } from 'lucide-react';
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
@@ -57,6 +60,9 @@ const SECTIONS: { title: string; items: NavItem[] }[] = [
   },
 ];
 const ALL = SECTIONS.flatMap((s) => s.items);
+/** Phone tab bar: these first (when the role allows them), then "More". */
+const TAB_ORDER = ['/admin', '/admin/orders', '/admin/services', '/admin/finance'];
+const SHORT: Record<string, string> = { '/admin': 'Home', '/admin/services': 'Services', '/admin/scan': 'Log in PC' };
 
 const WIDE = 248;
 const NARROW = 76;
@@ -77,6 +83,7 @@ export function AdminShell({ children }: { children: ReactNode }) {
   const path = usePathname();
   const [me, setMe] = useState<Me | null>(null);
   const [todo, setTodo] = useState(0);
+  const [more, setMore] = useState(false);
   // The menu only appears after the session check (client side), so reading storage here is safe.
   const [collapsed, setCollapsed] = useState(() => typeof window !== 'undefined' && localStorage.getItem(STORE_KEY) === 'collapsed');
 
@@ -94,8 +101,12 @@ export function AdminShell({ children }: { children: ReactNode }) {
       .catch(() => {});
   }, [me, path]);
 
+  // close the phone "More" panel when the page changes
+  useEffect(() => setMore(false), [path]);
+
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setMore(false);
       if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'b') {
         e.preventDefault();
         toggle();
@@ -130,6 +141,10 @@ export function AdminShell({ children }: { children: ReactNode }) {
   const active = (href: string) => (href === '/admin' ? path === '/admin' : path.startsWith(href));
   const ownerPage = ALL.some((n) => n.ownerOnly && path.startsWith(n.href));
   const badge = (href: string) => (href === '/admin/orders' && todo > 0 ? todo : 0);
+  const allowed = sections.flatMap((s) => s.items);
+  const tabs = TAB_ORDER.map((h) => allowed.find((i) => i.href === h)).filter((i): i is NavItem => !!i);
+  const rest = allowed.filter((i) => !tabs.includes(i));
+  const moreActive = rest.some((i) => active(i.href));
 
   return (
     <AdminContext.Provider value={me}>
@@ -232,60 +247,131 @@ export function AdminShell({ children }: { children: ReactNode }) {
           </Box>
         </Flex>
 
-        {/* ── Phones: top bar + scrollable menu ─────────────────── */}
-        <Box as="nav" aria-label="Admin menu" display={{ base: 'block', md: 'none' }} color="white" px="3" pt="3" pb="2" style={{ background: SIDEBAR_BG }} position="sticky" top="0" zIndex={3}>
-          <Flex justify="space-between" align="center" mb="3" px="1">
-            <Link href="/admin" aria-label="Dashboard">
-              <Logo variant="white" height={26} eager />
-            </Link>
-            <Flex align="center" gap="2">
-              <InstallButton variant="icon" />
-              <Link href="/admin/scan" aria-label="Log in a computer" title="Log in a computer">
-                <Flex w="8" h="8" rounded="lg" align="center" justify="center" _hover={{ bg: 'whiteAlpha.200' }}>
-                  <QrCode size={16} />
-                </Flex>
-              </Link>
-              <Avatar email={me.email} owner={owner} small />
-              <Flex as="button" onClick={logout} aria-label="Log out" w="8" h="8" rounded="lg" align="center" justify="center" _hover={{ bg: 'whiteAlpha.200' }}>
-                <LogOut size={16} />
-              </Flex>
-            </Flex>
+        {/* ── Phones: slim top bar ─────────────────────────────── */}
+        <Flex
+          display={{ base: 'flex', md: 'none' }}
+          justify="space-between"
+          align="center"
+          color="white"
+          px="4"
+          h="14"
+          style={{ background: SIDEBAR_BG, paddingTop: 'env(safe-area-inset-top)', boxSizing: 'content-box' }}
+          position="sticky"
+          top="0"
+          zIndex={3}
+        >
+          <Link href="/admin" aria-label="Dashboard">
+            <Logo variant="white" height={26} eager />
+          </Link>
+          <Flex as="button" onClick={() => setMore(true)} aria-label="Account and more" align="center" cursor="pointer">
+            <Avatar email={me.email} owner={owner} small />
           </Flex>
-          <Flex gap="1" overflowX="auto" mx="-1" px="1" css={{ scrollbarWidth: 'none' }}>
-            {sections
-              .flatMap((s) => s.items)
-              .map(({ href, label, icon: Icon }) => {
-                const on = active(href);
-                return (
-                  <Link key={href} href={href}>
-                    <Flex
-                      align="center"
-                      gap="2"
-                      px="3"
-                      py="2"
-                      rounded="lg"
-                      whiteSpace="nowrap"
-                      fontSize="sm"
-                      fontWeight={on ? '700' : '500'}
-                      bg={on ? 'white' : 'whiteAlpha.100'}
-                      color={on ? BRAND_TEAL : 'whiteAlpha.900'}
-                    >
-                      <Icon size={16} />
-                      {label}
-                      {badge(href) > 0 && <Count n={badge(href)} />}
-                    </Flex>
-                  </Link>
-                );
-              })}
-          </Flex>
-        </Box>
+        </Flex>
 
-        <Box as="main" flex="1" minW="0" px={{ base: '3', md: '8' }} py={{ base: '4', md: '8' }}>
-          {path === '/admin' && (
-            <Box display={{ base: 'block', md: 'none' }} mb="4">
-              <InstallButton variant="card" />
+        {/* ── Phones: tab bar at the bottom ───────────────────────── */}
+        <Flex
+          as="nav"
+          aria-label="Admin menu"
+          display={{ base: 'flex', md: 'none' }}
+          position="fixed"
+          bottom="0"
+          left="0"
+          right="0"
+          zIndex={4}
+          bg="white"
+          borderTopWidth="1px"
+          borderColor="gray.200"
+          boxShadow="0 -6px 20px -12px rgba(0,0,0,0.25)"
+          style={{ paddingBottom: 'env(safe-area-inset-bottom)' }}
+        >
+          {tabs.map((item) => (
+            <TabLink key={item.href} label={SHORT[item.href] ?? item.label} icon={item.icon} href={item.href} on={active(item.href) && !more} badge={badge(item.href)} />
+          ))}
+          <TabLink label="More" icon={Menu} on={more || moreActive} onClick={() => setMore(true)} />
+        </Flex>
+
+        {/* ── Phones: "More" panel ─────────────────────────────────── */}
+        {more && (
+          <Box display={{ base: 'block', md: 'none' }} position="fixed" inset="0" zIndex={10}>
+            <Box position="absolute" inset="0" bg="blackAlpha.500" onClick={() => setMore(false)} />
+            <Box
+              role="dialog"
+              aria-modal="true"
+              aria-label="More"
+              position="absolute"
+              left="0"
+              right="0"
+              bottom="0"
+              bg="white"
+              roundedTop="2xl"
+              px="4"
+              pt="3"
+              maxH="85dvh"
+              overflowY="auto"
+              boxShadow="0 -12px 40px -10px rgba(0,0,0,0.35)"
+              style={{ paddingBottom: 'calc(16px + env(safe-area-inset-bottom))' }}
+            >
+              <Box w="10" h="1" rounded="full" bg="gray.300" mx="auto" mb="3" />
+              <Flex align="center" gap="3" mb="4">
+                <Avatar email={me.email} owner={owner} />
+                <Box flex="1" minW="0">
+                  <Text fontSize="sm" fontWeight="700" color="gray.900" truncate>
+                    {me.email}
+                  </Text>
+                  <Text fontSize="xs" fontWeight="600" color={owner ? '#B76E00' : 'gray.500'}>
+                    {owner ? 'Owner' : 'Staff'}
+                  </Text>
+                </Box>
+                <Flex as="button" onClick={() => setMore(false)} aria-label="Close" w="9" h="9" rounded="full" align="center" justify="center" bg="gray.100" color="gray.700" cursor="pointer">
+                  <X size={18} />
+                </Flex>
+              </Flex>
+              <Stack gap="1">
+                {rest.map(({ href, label, icon: Icon }) => {
+                  const on = active(href);
+                  return (
+                    <Link key={href} href={href} aria-current={on ? 'page' : undefined}>
+                      <Flex align="center" gap="3" h="12" px="3" rounded="xl" fontWeight={on ? '700' : '500'} color={on ? BRAND_TEAL : 'gray.800'} bg={on ? '#E6F2F1' : 'transparent'} _active={{ bg: 'gray.100' }}>
+                        <Icon size={20} />
+                        <Text flex="1">{label}</Text>
+                      </Flex>
+                    </Link>
+                  );
+                })}
+              </Stack>
+              <Box mt="3">
+                <InstallButton variant="card" />
+              </Box>
+              <Flex
+                as="button"
+                onClick={logout}
+                mt="3"
+                w="full"
+                align="center"
+                gap="3"
+                h="12"
+                px="3"
+                rounded="xl"
+                color="red.600"
+                fontWeight="600"
+                cursor="pointer"
+                _active={{ bg: 'red.50' }}
+              >
+                <LogOut size={20} />
+                Log out
+              </Flex>
             </Box>
-          )}
+          </Box>
+        )}
+
+        <Box
+          as="main"
+          flex="1"
+          minW="0"
+          px={{ base: '3', md: '8' }}
+          pt={{ base: '4', md: '8' }}
+          pb={{ base: 'calc(88px + env(safe-area-inset-bottom))', md: '8' }}
+        >
           {ownerPage && !owner ? <Text color="gray.600">This page is for owners only.</Text> : children}
         </Box>
       </Flex>
@@ -362,6 +448,37 @@ function SideLink({ item: { href, label, icon: Icon }, on, collapsed, badge }: {
         )}
       </Flex>
     </Link>
+  );
+}
+
+/** One button of the phone tab bar (a link, or a button for "More"). */
+function TabLink({ label, icon: Icon, href, on, badge = 0, onClick }: { label: string; icon: LucideIcon; href?: string; on: boolean; badge?: number; onClick?: () => void }) {
+  const inner = (
+    <Flex direction="column" align="center" justify="center" gap="1" h="16" color={on ? BRAND_TEAL : 'gray.500'} position="relative">
+      <Box position="relative" display="flex">
+        <Icon size={22} strokeWidth={on ? 2.4 : 2} />
+        {badge > 0 && (
+          <Flex position="absolute" top="-6px" right="-11px" minW="18px" h="18px" px="1" rounded="full" align="center" justify="center" fontSize="10px" fontWeight="800" lineHeight="1" color="white" boxShadow="0 0 0 2px white" style={{ background: BRAND_ORANGE }}>
+            {badge > 9 ? '9+' : badge}
+          </Flex>
+        )}
+      </Box>
+      <Text fontSize="11px" fontWeight={on ? '700' : '500'} lineHeight="1">
+        {label}
+      </Text>
+      {on && <Box position="absolute" top="0" w="8" h="3px" roundedBottom="full" style={{ background: BRAND_ORANGE }} />}
+    </Flex>
+  );
+  return href ? (
+    <Box asChild flex="1" minW="0">
+      <Link href={href} aria-current={on ? 'page' : undefined} aria-label={badge ? `${label}, ${badge} to do` : undefined}>
+        {inner}
+      </Link>
+    </Box>
+  ) : (
+    <Box as="button" flex="1" minW="0" onClick={onClick} cursor="pointer" aria-haspopup="dialog">
+      {inner}
+    </Box>
   );
 }
 

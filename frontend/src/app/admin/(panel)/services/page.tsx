@@ -115,7 +115,16 @@ export default function ServicesPage() {
         </HStack>
       </Flex>
 
-      <Grid templateColumns={{ base: 'repeat(2, 1fr)', md: 'repeat(4, 1fr)' }} gap="4" mb="5">
+      <Grid
+        templateColumns={{ base: 'none', md: 'repeat(4, 1fr)' }}
+        gridAutoFlow={{ base: 'column', md: 'row' }}
+        gridAutoColumns={{ base: '150px', md: 'auto' }}
+        overflowX={{ base: 'auto', md: 'visible' }}
+        pb={{ base: '1', md: '0' }}
+        css={{ scrollbarWidth: 'none', scrollSnapType: 'x proximity', '& > *': { scrollSnapAlign: 'start' } }}
+        gap={{ base: '3', md: '4' }}
+        mb="5"
+      >
         <Stat icon={Package} label="Services on the site" value={`${all.filter((s) => s.active).length}`} sub={`of ${all.length}`} />
         <Stat icon={Tag} label="Plans for sale" value={`${plans.length}`} sub={(() => {
             const q = all.filter((s) => s.plans.length === 0).length;
@@ -251,15 +260,15 @@ function ServiceCard({
 
   return (
     <Panel overflow="hidden" opacity={s.active ? 1 : 0.75}>
-      <Flex align="center" gap="4" px="5" py="4" wrap="wrap" bg={s.active ? 'white' : 'gray.50'}>
-        <Flex as="button" align="center" gap="3" flex="1" minW="220px" textAlign="start" onClick={() => setOpen(!open)} cursor="pointer" aria-expanded={open}>
-          <ServiceTile brand={s.brand} size={44} />
+      <Flex align="center" gap={{ base: '2', md: '4' }} px={{ base: '3', md: '5' }} py={{ base: '3', md: '4' }} wrap={{ base: 'nowrap', md: 'wrap' }} bg={s.active ? 'white' : 'gray.50'}>
+        <Flex as="button" align="center" gap="3" flex="1" minW={{ base: '0', md: '220px' }} textAlign="start" onClick={() => setOpen(!open)} cursor="pointer" aria-expanded={open}>
+          <ServiceTile brand={s.brand} size={40} />
           <Box minW="0">
             <HStack gap="2" wrap="wrap">
-              <Text fontWeight="800" fontSize="md">
+              <Text fontWeight="800" fontSize="md" lineClamp={1}>
                 {s.name}
               </Text>
-              <Badge variant="subtle" size="sm">
+              <Badge variant="subtle" size="sm" display={{ base: 'none', md: 'inline-flex' }}>
                 {catName(s.category)}
               </Badge>
               {!s.active && (
@@ -268,27 +277,32 @@ function ServiceCard({
                 </Badge>
               )}
             </HStack>
-            <Text fontSize="xs" color="gray.500" mt="0.5">
+            <Text fontSize="xs" color="gray.500" mt="0.5" lineClamp={{ base: 1, md: 'none' }}>
               {s.plans.length ? `${s.plans.length} plan${s.plans.length > 1 ? 's' : ''}` : 'Price on request (quote)'}
-              {from ? ` · from ${bif(from.priceBif)}` : ''} · {s.orderCount} order{s.orderCount === 1 ? '' : 's'} · {s.fieldCount} question
-              {s.fieldCount === 1 ? '' : 's'} in the form
+              {from ? ` · from ${bif(from.priceBif)}` : ''}
+              <Box as="span" display={{ base: 'none', md: 'inline' }}>
+                {' '}
+                · {s.orderCount} order{s.orderCount === 1 ? '' : 's'} · {s.fieldCount} question{s.fieldCount === 1 ? '' : 's'} in the form
+              </Box>
             </Text>
           </Box>
           <Box color="gray.400" transform={open ? 'rotate(180deg)' : undefined} transition="transform 0.15s" ms="auto">
             <ChevronDown size={18} />
           </Box>
         </Flex>
-        <HStack gap="4">
+        <HStack gap={{ base: '1', md: '4' }} flexShrink={0}>
           <Box
             as="button"
             onClick={() => !busy && patch({ featured: !s.featured })}
             aria-pressed={s.featured}
+            aria-label={s.featured ? 'Featured' : 'Feature'}
             title={s.featured ? 'Featured: shown first on the site. Click to remove.' : 'Feature it: show it first on the site'}
             display="flex"
             alignItems="center"
             gap="1.5"
             px="2.5"
             py="1.5"
+            minH="9"
             rounded="lg"
             fontSize="sm"
             fontWeight="600"
@@ -298,12 +312,16 @@ function ServiceCard({
             cursor={busy ? 'wait' : 'pointer'}
             aria-busy={busy}
           >
-            <Star size={15} fill={s.featured ? 'currentColor' : 'none'} /> {s.featured ? 'Featured' : 'Feature'}
+            <Star size={15} fill={s.featured ? 'currentColor' : 'none'} />
+            <Box as="span" display={{ base: 'none', md: 'inline' }}>
+              {s.featured ? 'Featured' : 'Feature'}
+            </Box>
           </Box>
           <Switch.Root checked={s.active} onCheckedChange={(e) => patch({ active: e.checked })} disabled={busy} colorPalette="teal" size="md">
             <Switch.HiddenInput />
             <Switch.Control />
-            <Switch.Label fontSize="sm" fontWeight="600" color="gray.700" minW="70px">
+            {/* on phones the words are only read out (the switch speaks for itself) */}
+            <Switch.Label fontSize="sm" fontWeight="600" color="gray.700" minW={{ base: '0', md: '70px' }} css={{ '@media (max-width: 47.99em)': { position: 'absolute', width: '1px', height: '1px', overflow: 'hidden', clip: 'rect(0 0 0 0)', whiteSpace: 'nowrap' } }}>
               {s.active ? 'On the site' : 'Hidden'}
             </Switch.Label>
           </Switch.Root>
@@ -570,7 +588,16 @@ function Loading() {
   return (
     <Box maxW="1150px">
       <Skeleton h="60px" mb="5" rounded="lg" />
-      <Grid templateColumns={{ base: 'repeat(2, 1fr)', md: 'repeat(4, 1fr)' }} gap="4" mb="5">
+      <Grid
+        templateColumns={{ base: 'none', md: 'repeat(4, 1fr)' }}
+        gridAutoFlow={{ base: 'column', md: 'row' }}
+        gridAutoColumns={{ base: '150px', md: 'auto' }}
+        overflowX={{ base: 'auto', md: 'visible' }}
+        pb={{ base: '1', md: '0' }}
+        css={{ scrollbarWidth: 'none', scrollSnapType: 'x proximity', '& > *': { scrollSnapAlign: 'start' } }}
+        gap={{ base: '3', md: '4' }}
+        mb="5"
+      >
         {[0, 1, 2, 3].map((i) => (
           <Skeleton key={i} h="100px" rounded="xl" />
         ))}
