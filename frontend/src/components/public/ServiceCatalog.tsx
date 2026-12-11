@@ -100,7 +100,10 @@ export function ServiceCatalog({
       {/* Search + categories */}
       <Stack gap={3} mb={8} align="center">
         <Box asChild w="full" maxW="2xl">
-          <form role="search" action={locale === 'en' ? '/en/services' : '/services'} onSubmit={(e) => e.preventDefault()}>
+          <form role="search" action={locale === 'en' ? '/en/services' : '/services'} onSubmit={(e) => {
+              e.preventDefault();
+              input.current?.blur(); // close the phone keyboard so the results are visible
+            }}>
             <Box position="relative">
               <Box position="absolute" left={5} top="50%" transform="translateY(-50%)" color="brand.600" pointerEvents="none" display="flex" zIndex={1}>
                 <Search size={20} />

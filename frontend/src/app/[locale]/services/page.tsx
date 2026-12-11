@@ -13,7 +13,7 @@ import { ServiceCatalog } from '@/components/public/ServiceCatalog';
 import type { Locale } from '@/i18n/routing';
 import { getServices } from '@/lib/api';
 
-type Props = { params: Promise<{ locale: string }>; searchParams: Promise<{ cat?: string; q?: string }> };
+type Props = { params: Promise<{ locale: string }>; searchParams: Promise<{ cat?: string | string[]; q?: string | string[] }> };
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const locale = (await params).locale as Locale;
@@ -70,7 +70,7 @@ export default async function ServicesPage({ params, searchParams }: Props) {
           <ServiceCatalog
             services={all}
             locale={locale}
-            initialQuery={(q ?? '').slice(0, 80)}
+            initialQuery={typeof q === 'string' ? q.slice(0, 80) : ''}
             initialCategory={active}
             labels={{
               searchPlaceholder: t('searchPlaceholder'),
